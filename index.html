@@ -493,15 +493,7 @@ input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0
   gap:3px;
 }
 .h-meta .material-symbols-rounded{ font-size:13px; }
-.h-note{
-  margin-top:6px;
-  font-size:11px;
-  color:var(--text-3);
-  background:var(--surface-2);
-  padding:5px 9px;
-  border-radius:8px;
-  display:inline-block;
-}
+.h-note{margin-top:6px;font-size:11px;color:var(--text-3);background:var(--surface-2);padding:7px 10px;border:1px solid var(--border);border-radius:8px;display:block;width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal;line-height:1.75}.expense-parent-label{display:block;width:100%;max-width:100%;box-sizing:border-box;margin-top:4px;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:10px;line-height:1.7;overflow-wrap:anywhere;white-space:normal}
 
 .h-side{
   display:flex;
@@ -2154,7 +2146,7 @@ function renderReport(){
   const monthList=$('#reportMonthList'),monthKeys=[...grouped.keys()].sort((a,b)=>b-a);
   monthList.innerHTML=monthKeys.length?monthKeys.map(key=>{
     const p=reportMonthParts(key),rows=grouped.get(key).slice().sort((a,b)=>historyTimestamp(b)-historyTimestamp(a)),monthTotal=rows.reduce((sum,r)=>sum+Number(r.cost||0),0);
-    return '<section class="expense-month"><header><div><strong>'+reportMonthTitle(p.year,p.month)+'</strong><small>'+fa(rows.length)+' مورد دارای هزینه</small></div><b>'+fa(monthTotal)+' <small>تومان</small></b></header><div class="expense-month-list">'+rows.map(r=>'<article class="expense-record"><span class="expense-record-icon"><span class="material-symbols-rounded">'+esc(r.icon||'build')+'</span></span><div class="expense-record-info"><strong>'+esc(r.name)+'</strong><small>'+esc(displayJalaliDate(r.date))+' · '+fa(r.km)+' کیلومتر</small>'+(r.parentRecordId?'<span class="expense-parent-label">زیرمجموعه سرویس '+esc((state.history.find(p=>p.id===r.parentRecordId)||{}).name||'')+'</span>':'')+(r.note?'<span>'+esc(r.note)+'</span>':'')+'</div><b>'+fa(r.cost)+' <small>تومان</small></b></article>').join('')+'</div></section>';
+    return '<section class="expense-month"><header><div><strong>'+reportMonthTitle(p.year,p.month)+'</strong><small>'+fa(rows.length)+' مورد دارای هزینه</small></div><b>'+fa(monthTotal)+' <small>تومان</small></b></header><div class="expense-month-list">'+rows.map(r=>'<article class="expense-record"><span class="expense-record-icon"><span class="material-symbols-rounded">'+esc(r.icon||'build')+'</span></span><div class="expense-record-info"><strong>'+esc(r.name)+'</strong><small>'+esc(displayJalaliDate(r.date))+' · '+fa(r.km)+' کیلومتر</small>'+(r.parentRecordId?'<span class="expense-parent-label">زیرمجموعه سرویس انتخابی: '+esc((state.history.find(p=>p.id===r.parentRecordId)||{}).name||'')+'</span>':'')+(r.note?'<span>'+esc(r.note)+'</span>':'')+'</div><b>'+fa(r.cost)+' <small>تومان</small></b></article>').join('')+'</div></section>';
   }).join(''):'<div class="empty-state small"><span class="material-symbols-rounded">receipt_long</span><p>هنوز هزینه‌ای ثبت نشده است</p><span>سوابق هزینه‌ها پس از ثبت در این بخش نمایش داده می‌شوند</span></div>';
 }
 function openReportHistory(){
@@ -2164,7 +2156,7 @@ function openReportHistory(){
   $('#reportHistoryCount').textContent=fa(records.length)+' رکورد دارای هزینه از '+fa(state.history.length)+' سرویس ثبت‌شده';
   const list=$('#reportHistoryList');
   if(!records.length)list.innerHTML='<div class="empty-state"><span class="material-symbols-rounded">receipt_long</span><p>هنوز هزینه‌ای ثبت نشده است</p><span>هزینه سرویس‌ها پس از ثبت در این بخش نمایش داده می‌شود</span></div>';
-  else list.innerHTML=records.map(r=>'<article class="h-item"><div class="h-icon"><span class="material-symbols-rounded">'+esc(r.icon||'build')+'</span></div><div class="h-info"><div class="h-name">'+esc(r.name)+'</div><div class="h-meta"><span><span class="material-symbols-rounded">calendar_today</span>'+esc(displayJalaliDate(r.date))+'</span><span><span class="material-symbols-rounded">speed</span>'+fa(r.km)+' کیلومتر</span></div>'+(r.parentRecordId?'<div class="h-note">زیرمجموعه سرویس '+esc((state.history.find(p=>p.id===r.parentRecordId)||{}).name||'')+'</div>':'')+(r.note?'<div class="h-note">'+esc(r.note)+'</div>':'')+'</div><div class="h-side"><div class="h-cost">'+fa(r.cost)+' <small>تومان</small></div></div></article>').join('');
+  else list.innerHTML=records.map(r=>'<article class="h-item"><div class="h-icon"><span class="material-symbols-rounded">'+esc(r.icon||'build')+'</span></div><div class="h-info"><div class="h-name">'+esc(r.name)+'</div><div class="h-meta"><span><span class="material-symbols-rounded">calendar_today</span>'+esc(displayJalaliDate(r.date))+'</span><span><span class="material-symbols-rounded">speed</span>'+fa(r.km)+' کیلومتر</span></div>'+(r.parentRecordId?'<div class="h-note">زیرمجموعه سرویس انتخابی: '+esc((state.history.find(p=>p.id===r.parentRecordId)||{}).name||'')+'</div>':'')+(r.note?'<div class="h-note">'+esc(r.note)+'</div>':'')+'</div><div class="h-side"><div class="h-cost">'+fa(r.cost)+' <small>تومان</small></div></div></article>').join('');
   $('#reportHistoryTotal').textContent=fa(records.reduce((sum,r)=>sum+Number(r.cost||0),0))+' تومان';modal.classList.add('show');
 }
 
@@ -2386,7 +2378,7 @@ function saveService(){
     const sub=SERVICES.concat(state.customServices||[]).find(x=>x.id===item.serviceId);
     if(!sub)return;
     state.services[sub.id]={lastKm:km,lastDate:date};
-    state.history.unshift({id:parentId+'_sub_'+index,serviceId:sub.id,name:item.name,icon:sub.icon||'build',km,cost:Number(item.cost||0),baseCost:Number(item.cost||0),date,note:'قطعه/کار ثبت‌شده در سرویس '+service.name,parentRecordId:parentId,createdAt:createdAt+index+1});
+    state.history.unshift({id:parentId+'_sub_'+index,serviceId:sub.id,name:item.name,icon:sub.icon||'build',km,cost:Number(item.cost||0),baseCost:Number(item.cost||0),date,note:'',parentRecordId:parentId,createdAt:createdAt+index+1});
   });
   if(!save()){toast('ذخیره سرویس ناموفق بود؛ فضای دستگاه یا دسترسی ذخیره‌سازی را بررسی کنید');return;}
   renderAll();closeModal();toast('سرویس با موفقیت ثبت شد ✓');
