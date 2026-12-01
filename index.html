@@ -2124,9 +2124,9 @@ function renderReport(){
   $('#repTotal').textContent=fa(overallTotal);
   records.forEach(r=>{const p=reportMonthFromDate(r.date);if(!p)return;const key=p.year*12+(p.month-1);if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(r);});
   const monthList=$('#reportMonthList'),monthKeys=[...grouped.keys()].sort((a,b)=>b-a);
-monthList.innerHTML=monthKeys.length?monthKeys.map(key=>{
+  monthList.innerHTML=monthKeys.length?monthKeys.map(key=>{
     const p=reportMonthParts(key),rows=grouped.get(key).slice().sort((a,b)=>historyTimestamp(b)-historyTimestamp(a)),monthTotal=rows.reduce((sum,r)=>sum+Number(r.cost||0),0);
-    return '<section class="expense-month"><header><div><strong>'+reportMonthTitle(p.year,p.month)+'</strong><small>'+fa(rows.length)+' سرویس دارای هزینه</small></div><b>'+fa(monthTotal)+' <small>تومان</small></b></header><div class="expense-month-list">'+rows.map(r=>'<article class="expense-record"><span class="expense-record-icon"><span class="material-symbols-rounded">'+esc(r.icon||'build')+'</span></span><div class="expense-record-info"><strong>'+esc(r.name)+'</strong><small>'+esc(displayJalaliDate(r.date))+' · '+fa(r.km)+' کیلومتر</small>'+(r.subServices&&r.subServices.length?'<div class="expense-subservices">'+r.subServices.map(x=>{const name=typeof x==='string'?x:(x&&x.name)||'',cost=typeof x==='object'&&x?Number(x.cost||0):0;return '<small>↳ '+esc(name)+' · زیرمجموعهٔ '+esc(r.name)+(cost?' · '+fa(cost)+' تومان':'')+'</small>';}).join('')+'</div>':'')+(r.subServices&&r.subServices.length?'<div class="expense-subservices">'+r.subServices.map(x=>{const name=typeof x==='string'?x:(x&&x.name)||'',cost=typeof x==='object'&&x?Number(x.cost||0):0;return '<small>↳ '+esc(name)+' · زیرمجموعهٔ '+esc(r.name)+(cost?' · '+fa(cost)+' تومان':'')+'</small>';}).join('')+'</div>':'')+(r.note?'<span>'+esc(r.note)+'</span>':'')+'</div><b>'+fa(r.cost)+' <small>تومان</small></b></article>').join('')+'</div></section>';
+    return '<section class="expense-month"><header><div><strong>'+reportMonthTitle(p.year,p.month)+'</strong><small>'+fa(rows.length)+' مورد دارای هزینه</small></div><b>'+fa(monthTotal)+' <small>تومان</small></b></header><div class="expense-month-list">'+rows.map(r=>'<article class="expense-record"><span class="expense-record-icon"><span class="material-symbols-rounded">'+esc(r.icon||'build')+'</span></span><div class="expense-record-info"><strong>'+esc(r.name)+'</strong><small>'+esc(displayJalaliDate(r.date))+' · '+fa(r.km)+' کیلومتر</small>'+(r.note?'<span>'+esc(r.note)+'</span>':'')+'</div><b>'+fa(r.cost)+' <small>تومان</small></b></article>').join('')+'</div></section>';
   }).join(''):'<div class="empty-state small"><span class="material-symbols-rounded">receipt_long</span><p>هنوز هزینه‌ای ثبت نشده است</p><span>سوابق هزینه‌ها پس از ثبت در این بخش نمایش داده می‌شوند</span></div>';
 }
 function openReportHistory(){
@@ -2303,8 +2303,10 @@ function latestServiceRecord(serviceId){
 function fillLastServiceRecord(){
   if(!currentServiceId){toast('ابتدا یک سرویس را انتخاب کنید');return;}
   const record=latestServiceRecord(currentServiceId);if(!record){toast('برای این سرویس سابقه‌ای ثبت نشده است');return;}
-  $('#mKm').value=fa(record.km);$('#mCost').value=fa(record.cost);$('#mDate').value=displayJalaliDate(record.date);$('#mNote').value=record.note||'';
-  toast('اطلاعات آخرین سرویس وارد شد');
+  const calculatedBase=Number(record.baseCost!=null?record.baseCost:Math.max(0,Number(record.cost||0)-((record.subServices||[]).reduce((sum,x)=>sum+Number(x.cost||0),0))));
+  $('#mKm').value=fa(record.km);$('#mCost').value=fa(calculatedBase);$('#mDate').value=displayJalaliDate(record.date);$('#mNote').value=record.note||'';
+  const list=$('#subServiceList');if(list){list.innerHTML='';(record.subServices||[]).forEach(item=>addSubServiceField(item.serviceId||'',item.cost||0));}
+  toast('اطلاعات آخرین سرویس و قطعات آن وارد شد');
 }
 
 let subServiceFieldCounter=0;
@@ -2339,56 +2341,27 @@ function closeModal(){
 
 function saveService(){
   if (!currentServiceId) return;
-
   const service = SERVICES.concat(state.customServices||[]).find(x=>x.id===currentServiceId);
   if(!service)return;
-  const km   = parseNum($('#mKm').value);
-  const baseCost = parseNum($('#mCost').value);
-  const rawDate=$('#mDate').value.trim() || todayFa();
-  const parsedDate=parseJalaliDate(rawDate);
+  const km=parseNum($('#mKm').value),baseCost=parseNum($('#mCost').value);
+  const rawDate=$('#mDate').value.trim()||todayFa(),parsedDate=parseJalaliDate(rawDate);
   const date=parsedDate?jalaliString(parsedDate.year,parsedDate.month,parsedDate.day):'';
-  const note = $('#mNote').value.trim();
-  const subServices=[...document.querySelectorAll('#subServiceList .subservice-row')].map(row=>{const id=row.querySelector('.subservice-select').value,service=SERVICES.concat(state.customServices||[]).find(x=>x.id===id);return service?{serviceId:id,name:service.name,cost:parseNum(row.querySelector('.subservice-cost').value)}:null;}).filter(Boolean);
-  const cost=baseCost+subServices.reduce((sum,item)=>sum+item.cost,0);
-
-  if(!parsedDate){
-    toast('تاریخ شمسی معتبر وارد کنید');
-    $('#mDate').focus();
-    return;
-  }
-  if (!km){
-    toast('لطفاً کیلومتر را وارد کنید');
-    $('#mKm').focus();
-    return;
-  }
-
-  // ثبت در وضعیت سرویس
-  state.services[service.id] = { lastKm: km, lastDate: date };
-
-  // اگر کیلومتر ثبت‌شده از کیلومتر فعلی بیشتر است، آن را به‌روز کن
-  // کیلومتر فعلی خودرو مستقل از کیلومتر ثبت سرویس باقی می‌ماند.
-
-  // افزودن به تاریخچه
-  state.history.unshift({
-    id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-    serviceId: service.id,
-    name: service.name,
-    icon: service.icon,
-    km,
-    cost,
-    date,
-    note,
-    subServices,
-    createdAt: Date.now()
+  const note=$('#mNote').value.trim();
+  const subServices=[...document.querySelectorAll('#subServiceList .subservice-row')].map(row=>{const id=row.querySelector('.subservice-select').value,sub=SERVICES.concat(state.customServices||[]).find(x=>x.id===id);return sub?{serviceId:id,name:sub.name,cost:parseNum(row.querySelector('.subservice-cost').value)}:null;}).filter(Boolean);
+  if(!parsedDate){toast('تاریخ شمسی معتبر وارد کنید');$('#mDate').focus();return;}
+  if(!km){toast('لطفاً کیلومتر را وارد کنید');$('#mKm').focus();return;}
+  const parentId='h_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  const createdAt=Date.now();
+  state.services[service.id]={lastKm:km,lastDate:date};
+  state.history.unshift({id:parentId,serviceId:service.id,name:service.name,icon:service.icon,km,cost:baseCost,baseCost,date,note,subServices,createdAt});
+  subServices.forEach((item,index)=>{
+    const sub=SERVICES.concat(state.customServices||[]).find(x=>x.id===item.serviceId);
+    if(!sub)return;
+    state.services[sub.id]={lastKm:km,lastDate:date};
+    state.history.unshift({id:parentId+'_sub_'+index,serviceId:sub.id,name:item.name,icon:sub.icon||'build',km,cost:Number(item.cost||0),baseCost:Number(item.cost||0),date,note:'قطعه/کار ثبت‌شده در سرویس '+service.name,parentRecordId:parentId,createdAt:createdAt+index+1});
   });
-
-  if(!save()){
-    toast('ذخیره سرویس ناموفق بود؛ فضای دستگاه یا دسترسی ذخیره‌سازی را بررسی کنید');
-    return;
-  }
-  renderAll();
-  closeModal();
-  toast('سرویس با موفقیت ثبت شد ✓');
+  if(!save()){toast('ذخیره سرویس ناموفق بود؛ فضای دستگاه یا دسترسی ذخیره‌سازی را بررسی کنید');return;}
+  renderAll();closeModal();toast('سرویس با موفقیت ثبت شد ✓');
 }
 
 /* ================================================================
