@@ -2069,11 +2069,11 @@ function renderHome(){
     const meta = STATUS_META[key], items = groups[key];
     const body = items.length ? items.map(it => serviceItemHTML(it.service, it.st)).join('') :
       '<div class="empty">موردی در این وضعیت وجود ندارد</div>';
-    return `
+    return `${key === "none" ? '<button class="service-list-trigger" type="button" data-open-service-list><span class="material-symbols-rounded">list_alt</span> لیست سرویس‌ها</button>' : ""}
       <section class="status-card sc-${key}">
         <header class="sc-head">
           <div class="sc-title"><span class="material-symbols-rounded">${meta.icon}</span><h2>${meta.title}<span class="sc-count">${fa(items.length)}</span></h2></div>
-          ${key === "none" ? '<button class="btn btn-primary add-service-status-btn" id="btnAddCustomService" type="button"><span class="material-symbols-rounded">add</span> افزودن سرویس</button>' : key === "near" ? '<button class="service-list-trigger" type="button" data-open-service-list><span class="material-symbols-rounded">list_alt</span> لیست سرویس‌ها</button>' : ""}
+          ${key === "none" ? '<button class="btn btn-primary add-service-status-btn" id="btnAddCustomService" type="button"><span class="material-symbols-rounded">add</span> افزودن سرویس</button>' : ""}
         </header>
         <div class="sc-body">${body}</div>
       </section>`;
