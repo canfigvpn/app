@@ -1368,7 +1368,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="page-head"><h1>لیست سرویس‌ها</h1><p>مدیریت سرویس‌های فعال خودرو</p></div>
     <div class="service-list-toolbar">
       <button class="btn btn-primary" type="button" id="catalogAddBtn"><span class="material-symbols-rounded">add</span> افزودن سرویس</button>
-      <button class="btn btn-outline" type="button" id="catalogHistoryBtn"><span class="material-symbols-rounded">history</span> سوابق</button>
       <button class="btn btn-outline" type="button" id="catalogDefaultsBtn"><span class="material-symbols-rounded">restart_alt</span> حالت پیش‌فرض</button>
     </div>
     <form class="service-add-form card" id="catalogAddForm" hidden>
@@ -1834,7 +1833,7 @@ function serviceItemHTML(service,st){
  const dayText=none?'':st.daysRemaining===null?'زمان ثبت نشده':st.daysRemaining<0?formatDurationDays(Math.abs(st.daysRemaining))+' از موعد گذشته':formatDurationDays(st.daysRemaining)+' تا موعد';
  const lastText=none?'':'آخرین تعویض و تعمیر: '+fa(st.lastKm)+' کیلومتر · '+esc(st.lastDate||'تاریخ نامشخص');
  const progress=none?'':'<div class="s-progress" role="progressbar" aria-label="میزان مصرف بازه سرویس" aria-valuenow="'+st.progressPct.toFixed(0)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+st.progressPct.toFixed(1)+'%"></i></div>';
- const actions="<button class='s-btn' data-register='"+esc(service.id)+"' title='ثبت تعویض یا تعمیر' aria-label='ثبت تعویض یا تعمیر'><span class='material-symbols-rounded'>add</span></button>";
+ const actions="<button class='s-btn' data-service-history='"+esc(service.id)+"' title='سوابق سرویس' aria-label='سوابق سرویس'><span class='material-symbols-rounded'>history</span></button><button class='s-btn' data-register='"+esc(service.id)+"' title='ثبت تعویض یا تعمیر' aria-label='ثبت تعویض یا تعمیر'><span class='material-symbols-rounded'>add</span></button>";
  return '<article class="s-item"><div class="s-item-main"><div class="s-item-heading"><div class="s-icon"><span class="material-symbols-rounded">'+esc(service.icon||'build')+'</span></div><div class="s-name-fit"><div class="s-name">'+esc(service.name)+'</div></div><div class="s-actions-inline">'+actions+'</div></div><div class="s-info">'+(none?'<div class="s-due"><span>'+kmText+'</span></div>':'<div class="s-last">'+lastText+'</div><div class="s-due"><span>'+kmText+'</span>'+(dayText?'<span class="due-sep">/</span><span>'+dayText+'</span>':'')+'</div>')+progress+'</div></div></article>';
 }
 function historyTimestamp(record){
@@ -2567,7 +2566,7 @@ $('#btnServiceSearch').addEventListener('click',openServiceSearch);
     if(e.target.closest('[data-open-service-list]')){showServiceCatalog(false);return;}
     const catalogDelete=e.target.closest('[data-catalog-delete]');
     if(catalogDelete){openCatalogDeleteConfirm(catalogDelete.dataset.catalogDelete);return;} const catalogRestore=e.target.closest('[data-catalog-restore]');if(catalogRestore){const id=catalogRestore.dataset.catalogRestore;state.hiddenServices=(state.hiddenServices||[]).filter(x=>x!==id);save();renderAll();renderServiceCatalog();toast('سرویس به فهرست بازگردانی شد');return;} const catalogDetails=e.target.closest('[data-catalog-details]');if(catalogDetails){openServicePanel(catalogDetails.dataset.catalogDetails,'details');return;} const catalogHistory=e.target.closest('[data-catalog-history]');if(catalogHistory){openServicePanel(catalogHistory.dataset.catalogHistory,'history');return;}
-    if(e.target.closest('#catalogHistoryBtn')){document.querySelector('.nav-item[data-page="history"]')?.click();return;} if(e.target.closest('#catalogAddBtn')){$('#catalogAddForm').hidden=false;$('#catalogServiceName').focus();return;}
+if(e.target.closest('#catalogAddBtn')){$('#catalogAddForm').hidden=false;$('#catalogServiceName').focus();return;}
     if(e.target.closest('#catalogDeleteCancel')||e.target.id==='catalogDeleteConfirm'){closeCatalogDeleteConfirm();return;} if(e.target.closest('#catalogDeleteConfirmBtn')){confirmCatalogDelete();return;} if(e.target.closest('#catalogCancelBtn')){closeCatalogForm();return;}
     if(e.target.closest('#catalogDefaultsBtn')){$('#catalogDefaultsConfirm').classList.add('show');return;} if(e.target.closest('#catalogDefaultsCancel')||e.target.id==='catalogDefaultsConfirm'){$('#catalogDefaultsConfirm').classList.remove('show');return;} if(e.target.closest('#catalogDefaultsConfirmBtn')){$('#catalogDefaultsConfirm').classList.remove('show');state.hiddenServices=[];state.customServices=[];save();renderAll();renderServiceCatalog();closeCatalogForm();toast('فهرست سرویس‌های پیش‌فرض بازگردانی شد');return;}
     if(e.target.closest('#btnServiceSearch')){openServiceSearch();return;}
