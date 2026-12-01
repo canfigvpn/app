@@ -317,7 +317,7 @@ input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0
 
 /* زیرمجموعه قطعات/کارهای ثبت‌شده زیر سرویس اصلی */
 .service-subitems{margin-top:9px;padding:8px 9px;border:1px solid var(--sc-bd);border-radius:12px;background:var(--surface);display:flex;flex-direction:column;gap:8px}
-.service-subitem{min-width:0}
+.service-subitem{min-width:0;padding:2px 3px;color:var(--text)}
 .service-subitem-line{display:flex;align-items:center;gap:7px;min-width:0}
 .service-subitem-icon{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:var(--sc-bg);color:var(--sc-fg);flex:0 0 auto}
 .service-subitem-icon .material-symbols-rounded{font-size:16px}
@@ -1853,7 +1853,7 @@ function serviceItemHTML(service,st,children=[]){
    const sn=status.key==='none',subKm=sn?'ثبت نشده':status.remaining<0?fa(Math.abs(status.remaining))+' کیلومتر گذشته':fa(status.remaining)+' کیلومتر مانده';
    const subTime=sn?'':status.daysRemaining===null?'زمان ثبت نشده':status.daysRemaining<0?formatDurationDays(Math.abs(status.daysRemaining))+' گذشته':formatDurationDays(status.daysRemaining)+' مانده';
    const subProgress=sn?'':'<div class="service-sub-progress"><i style="width:'+status.progressPct.toFixed(1)+'%"></i></div>';
-   return '<div class="service-subitem"><div class="service-subitem-line"><span class="service-subitem-icon"><span class="material-symbols-rounded">'+esc(sub.icon||'build')+'</span></span><strong>'+esc(sub.name)+'</strong><span class="service-subitem-remain">'+subKm+(subTime?' · '+subTime:'')+'</span></div>'+subProgress+'</div>';
+   return '<div class="service-subitem sc-'+status.key+'"><div class="service-subitem-line"><span class="service-subitem-icon"><span class="material-symbols-rounded">'+esc(sub.icon||'build')+'</span></span><strong>'+esc(sub.name)+'</strong><span class="service-subitem-remain">'+subKm+(subTime?' · '+subTime:'')+'</span></div>'+subProgress+'</div>';
  }).join('')+'</div>':'';
  return '<article class="s-item"><div class="s-item-main"><div class="s-item-heading"><div class="s-icon"><span class="material-symbols-rounded">'+esc(service.icon||'build')+'</span></div><div class="s-name-fit"><div class="s-name">'+esc(service.name)+'</div></div><div class="s-actions-inline">'+actions+'</div></div><div class="s-info">'+(none?'<div class="s-due"><span>'+kmText+'</span></div>':'<div class="s-last">'+lastText+'</div><div class="s-due"><span>'+kmText+'</span>'+(dayText?'<span class="due-sep">/</span><span>'+dayText+'</span>':'')+'</div>')+progress+childHTML+'</div></div></article>';
 }
@@ -2084,11 +2084,6 @@ function renderHome(){
   }
   const allServices=(SERVICES.concat(state.customServices||[])).filter(service=>!(state.hiddenServices||[]).includes(service.id));
   const childRecords=state.history.filter(r=>r.parentRecordId);
-  const latestParentRecords=new Map();
-  allServices.forEach(service=>{
-    const latest=latestServiceRecord(service.id);
-    if(latest)latestParentRecords.set(service.id,latest);
-  });
   const groupedChildren=new Map();
   childRecords.forEach(record=>{
     const parent=state.history.find(r=>r.id===record.parentRecordId);
