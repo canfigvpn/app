@@ -1007,6 +1007,9 @@ input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0
 .service-panel-head h2{font-size:16px;margin:0;font-weight:800;flex:1;min-width:0}
 .panel-back{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2);color:var(--text);padding:8px 11px;font:700 12px Vazirmatn;white-space:nowrap}
 .panel-back .material-symbols-rounded{font-size:18px}
+ .panel-history-toggle{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;height:32px;padding:0 8px;font-size:10px}
+ .panel-history-toggle .material-symbols-rounded{font-size:16px}
+ @media(max-width:390px){.service-panel-head{gap:6px}.panel-back{padding:7px 8px;font-size:10px}.panel-history-toggle{padding:0 6px;font-size:9px}.service-panel-head h2{font-size:13px}}
 .service-panel-content{padding:15px 2px 8px 0;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;max-height:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .panel-status{padding:10px 12px;border:1px solid var(--sc-bd);border-radius:12px;background:var(--sc-bg);color:var(--sc-fg);font-size:12px;font-weight:800;margin-bottom:12px}
 .panel-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -1802,7 +1805,7 @@ function serviceItemHTML(service,st){
  const dayText=none?'':st.daysRemaining===null?'زمان ثبت نشده':st.daysRemaining<0?formatDurationDays(Math.abs(st.daysRemaining))+' از موعد گذشته':formatDurationDays(st.daysRemaining)+' تا موعد';
  const lastText=none?'':'آخرین تعویض و تعمیر: '+fa(st.lastKm)+' کیلومتر · '+esc(st.lastDate||'تاریخ نامشخص');
  const progress=none?'':'<div class="s-progress" role="progressbar" aria-label="میزان مصرف بازه سرویس" aria-valuenow="'+st.progressPct.toFixed(0)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+st.progressPct.toFixed(1)+'%"></i></div>';
- const actions='<button class="s-btn" data-register="'+esc(service.id)+'" title="ثبت تعویض یا تعمیر" aria-label="ثبت تعویض یا تعمیر"><span class="material-symbols-rounded">add</span></button><button class="detail-btn" data-details="'+esc(service.id)+'">جزئیات</button><button class="detail-btn history-btn" data-service-history="'+esc(service.id)+'">سوابق</button>';
+ const actions='<button class="s-btn" data-register="'+esc(service.id)+'" title="ثبت تعویض یا تعمیر" aria-label="ثبت تعویض یا تعمیر"><span class="material-symbols-rounded">add</span></button><button class="detail-btn" data-details="'+esc(service.id)+'">جزئیات</button>';
  return '<article class="s-item"><div class="s-item-main"><div class="s-item-heading"><div class="s-icon"><span class="material-symbols-rounded">'+esc(service.icon||'build')+'</span></div><div class="s-name-fit"><div class="s-name">'+esc(service.name)+'</div></div><div class="s-actions-inline">'+actions+'</div></div><div class="s-info">'+(none?'<div class="s-due"><span>'+kmText+'</span></div>':'<div class="s-last">'+lastText+'</div><div class="s-due"><span>'+kmText+'</span>'+(dayText?'<span class="due-sep">/</span><span>'+dayText+'</span>':'')+'</div>')+progress+'</div></div></article>';
 }
 function historyTimestamp(record){
@@ -1911,7 +1914,7 @@ function openServicePanel(serviceId, mode){
     panel = document.createElement('div');
     panel.id = 'servicePanel';
     panel.className = 'service-panel-backdrop';
-    panel.innerHTML = '<section class="service-panel" role="dialog" aria-modal="true" aria-labelledby="servicePanelTitle"><header class="service-panel-head"><button type="button" class="panel-back" id="servicePanelBack"><span class="material-symbols-rounded">arrow_forward</span> برگشت</button><h2 id="servicePanelTitle"></h2></header><div id="servicePanelContent" class="service-panel-content"></div></section>';
+    panel.innerHTML = '<section class="service-panel" role="dialog" aria-modal="true" aria-labelledby="servicePanelTitle"><header class="service-panel-head"><button type="button" class="panel-back" id="servicePanelBack"><span class="material-symbols-rounded">arrow_forward</span> برگشت</button><h2 id="servicePanelTitle"></h2><button type="button" class="detail-btn panel-history-toggle" id="servicePanelHistory"><span class="material-symbols-rounded">history</span><span id="servicePanelHistoryLabel">سوابق</span></button></header><div id="servicePanelContent" class="service-panel-content"></div></section>';
     document.body.appendChild(panel);
     panel.addEventListener('click', e => { if (e.target === panel || e.target.closest('#servicePanelBack')) { panel.classList.remove('show'); document.body.classList.remove('panel-open'); } });
   }
@@ -1919,6 +1922,10 @@ function openServicePanel(serviceId, mode){
   const st = getStatus(service);
   const content = document.getElementById('servicePanelContent');
   document.getElementById('servicePanelTitle').textContent = service.name;
+  const historyToggle=document.getElementById('servicePanelHistory');
+  const historyLabel=document.getElementById('servicePanelHistoryLabel');
+  if(historyToggle){historyToggle.dataset.mode=mode==='history'?'details':'history';if(historyLabel)historyLabel.textContent=mode==='history'?'جزئیات':'سوابق';historyToggle.querySelector('.material-symbols-rounded').textContent=mode==='history'?'info':'history';}
+  if(historyToggle)historyToggle.dataset.serviceId=serviceId;
   if (mode === 'history') {
     content.innerHTML = `
       <div class="panel-section-title">سوابق تعویض و تعمیر · قدیمی به جدید</div>
@@ -2510,6 +2517,8 @@ $('#btnServiceSearch').addEventListener('click',openServiceSearch);
     const editSave=e.target.closest('[data-edit-save]');
     if(editSave){saveServiceDetailSection(editSave.dataset.serviceId,editSave.dataset.editSave);return;}
     /* --- دکمه ثبت سرویس (رویداد واگذارشده) --- */
+    const panelHistoryToggle=e.target.closest('#servicePanelHistory');
+    if(panelHistoryToggle){openServicePanel(panelHistoryToggle.dataset.serviceId||document.getElementById('servicePanelHistory').dataset.serviceId||document.getElementById('servicePanelTitle').textContent,panelHistoryToggle.dataset.mode);return;}
     const detail=e.target.closest('[data-details]');
     if(detail){ openServicePanel(detail.dataset.details, 'details'); const sm=$('#serviceSearchModal');if(sm)sm.classList.remove('show'); return; }
     const serviceHistory=e.target.closest('[data-service-history]');
