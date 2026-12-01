@@ -1321,7 +1321,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .service-list-toolbar{display:flex;gap:9px;margin:0 0 14px}.service-list-toolbar .btn{min-width:0}
 .service-add-form[hidden]{display:none}.service-add-form h3{margin:0 0 8px;font-size:14px}
 .service-catalog-item{display:flex;align-items:center;gap:10px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;box-shadow:var(--shadow)}
-.service-catalog-icon{width:38px;height:38px;border-radius:11px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;flex:0 0 auto}.service-catalog-name{flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow-wrap:anywhere}.service-catalog-delete{width:36px;height:36px;border:1px solid #fecaca;border-radius:10px;background:transparent;color:#dc2626;display:grid;place-items:center;flex:0 0 auto}.service-catalog-delete:hover{background:#fee2e2}
+.service-catalog-icon{width:38px;height:38px;border-radius:11px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;flex:0 0 auto}.service-catalog-name{flex:1;min-width:0;font-size:12.5px;font-weight:700;overflow-wrap:anywhere}.service-catalog-delete{width:36px;height:36px;border:1px solid #fecaca;border-radius:10px;background:transparent;color:#dc2626;display:grid;place-items:center;flex:0 0 auto}.service-catalog-delete:hover{background:#fee2e2}.service-catalog-details{height:36px;padding:0 10px;min-width:72px;border:1px solid var(--border-strong);border-radius:10px;background:var(--surface-2);color:var(--text);font:700 11px Vazirmatn;display:inline-flex;align-items:center;gap:5px;justify-content:center}.service-catalog-details .material-symbols-rounded{font-size:17px}.service-catalog-restore{width:36px;height:36px;border:1px solid #86efac;border-radius:10px;background:transparent;color:#16a34a;display:grid;place-items:center;flex:0 0 auto}.service-catalog-restore:hover{background:#dcfce7}.service-catalog-deleted{margin-top:16px;padding-top:12px;border-top:1px dashed var(--border-strong)}.service-catalog-deleted-title{display:flex;align-items:center;gap:7px;margin:0 0 10px;font-size:13px;font-weight:800;color:var(--text-2)}.service-catalog-item.deleted{opacity:.82}.defaults-confirm-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:18px}.defaults-confirm-backdrop.show{display:flex}.defaults-confirm-card{width:min(100%,380px);padding:20px;border-radius:20px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);text-align:center}.defaults-confirm-card h3{margin:0 0 8px;font-size:15px}.defaults-confirm-card p{margin:0 0 14px;font-size:12px;color:var(--text-2);line-height:1.9}.defaults-confirm-actions{display:flex;gap:8px}.defaults-confirm-actions button{flex:1;min-width:0}.catalog-name-error{display:none;margin-top:7px;color:var(--overdue-fg);font-size:11.5px}.catalog-name-error.show{display:block}
 @media(max-width:420px){.service-list-toolbar{gap:6px}.service-list-toolbar .btn{padding:0 8px;font-size:11px}}
 </style>
 </head>
@@ -1372,13 +1372,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     </div>
     <form class="service-add-form card" id="catalogAddForm" hidden>
       <h3>سرویس جدید</h3>
-      <label class="lbl" for="catalogServiceName">نام سرویس</label><input class="txt" id="catalogServiceName" required maxlength="120" placeholder="نام سرویس">
+      <label class="lbl" for="catalogServiceName">نام سرویس</label><input class="txt" id="catalogServiceName" required maxlength="120" placeholder="نام سرویس"><div class="catalog-name-error" id="catalogNameError"></div>
       <div class="grid-2"><div><label class="lbl" for="catalogServiceKm">بازه کیلومتری</label><input class="txt" id="catalogServiceKm" inputmode="numeric" value="10000" required></div><div><label class="lbl" for="catalogServiceDays">بازه زمانی (روز)</label><input class="txt" id="catalogServiceDays" inputmode="numeric" value="180" required></div></div>
       <label class="lbl" for="catalogServiceIcon">آیکون (نام Material Symbol)</label><input class="txt" id="catalogServiceIcon" value="build" maxlength="64">
       <div class="btn-row"><button class="btn btn-outline" type="button" id="catalogCancelBtn">انصراف</button><button class="btn btn-primary" type="submit"><span class="material-symbols-rounded">check</span> ثبت سرویس</button></div>
     </form>
     <div class="service-catalog-list" id="serviceCatalogList"></div>
   </section>
+  <div class="defaults-confirm-backdrop" id="catalogDefaultsConfirm"><div class="defaults-confirm-card"><span class="material-symbols-rounded" style="font-size:36px;color:var(--primary)">restart_alt</span><h3>بازگردانی فهرست پیش‌فرض</h3><p>سرویس‌های پیش‌فرض برنامه بازگردانی می‌شوند و سرویس‌های سفارشی حذف خواهند شد. ادامه می‌دهید؟</p><div class="defaults-confirm-actions"><button type="button" class="btn btn-outline" id="catalogDefaultsCancel">انصراف</button><button type="button" class="btn btn-primary" id="catalogDefaultsConfirmBtn">بازگردانی</button></div></div></div>
 
   <!-- ───────── صفحه تاریخچه ───────── -->
   <section class="page" id="page-history"><div class="history-page-head"><div class="page-head"><h1>تاریخچه سرویس‌ها</h1><p id="historyCount">۰ سرویس ثبت‌شده</p></div><button type="button" class="history-trash-toggle" id="btnHistoryTrash" aria-label="نمایش سطل زباله" title="سطل زباله"><span class="material-symbols-rounded">delete</span></button></div><div id="historyToolbar" class="history-toolbar"></div><div id="historyList"></div>
@@ -1831,7 +1832,7 @@ function serviceItemHTML(service,st){
  const dayText=none?'':st.daysRemaining===null?'زمان ثبت نشده':st.daysRemaining<0?formatDurationDays(Math.abs(st.daysRemaining))+' از موعد گذشته':formatDurationDays(st.daysRemaining)+' تا موعد';
  const lastText=none?'':'آخرین تعویض و تعمیر: '+fa(st.lastKm)+' کیلومتر · '+esc(st.lastDate||'تاریخ نامشخص');
  const progress=none?'':'<div class="s-progress" role="progressbar" aria-label="میزان مصرف بازه سرویس" aria-valuenow="'+st.progressPct.toFixed(0)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+st.progressPct.toFixed(1)+'%"></i></div>';
- const actions='<button class="s-btn" data-register="'+esc(service.id)+'" title="ثبت تعویض یا تعمیر" aria-label="ثبت تعویض یا تعمیر"><span class="material-symbols-rounded">add</span></button><button class="detail-btn" data-details="'+esc(service.id)+'">جزئیات</button>';
+ const actions="<button class='s-btn' data-service-history='"+esc(service.id)+"' title='سوابق سرویس' aria-label='سوابق سرویس'><span class='material-symbols-rounded'>history</span></button><button class='s-btn' data-register='"+esc(service.id)+"' title='ثبت تعویض یا تعمیر' aria-label='ثبت تعویض یا تعمیر'><span class='material-symbols-rounded'>add</span></button>";
  return '<article class="s-item"><div class="s-item-main"><div class="s-item-heading"><div class="s-icon"><span class="material-symbols-rounded">'+esc(service.icon||'build')+'</span></div><div class="s-name-fit"><div class="s-name">'+esc(service.name)+'</div></div><div class="s-actions-inline">'+actions+'</div></div><div class="s-info">'+(none?'<div class="s-due"><span>'+kmText+'</span></div>':'<div class="s-last">'+lastText+'</div><div class="s-due"><span>'+kmText+'</span>'+(dayText?'<span class="due-sep">/</span><span>'+dayText+'</span>':'')+'</div>')+progress+'</div></div></article>';
 }
 function historyTimestamp(record){
@@ -2073,7 +2074,7 @@ function renderHome(){
       <section class="status-card sc-${key}">
         <header class="sc-head">
           <div class="sc-title"><span class="material-symbols-rounded">${meta.icon}</span><h2>${meta.title}<span class="sc-count">${fa(items.length)}</span></h2></div>
-          ${key === "none" ? '<button class="btn btn-primary add-service-status-btn" id="btnAddCustomService" type="button"><span class="material-symbols-rounded">add</span> افزودن سرویس</button>' : ""}
+          
         </header>
         <div class="sc-body">${body}</div>
       </section>`;
@@ -2150,9 +2151,11 @@ function renderSettings(){
 
 function renderServiceCatalog(){
   const target=$('#serviceCatalogList');if(!target)return;
-  const active=SERVICES.concat(state.customServices||[]).filter(s=>!(state.hiddenServices||[]).includes(s.id));
-  if(!active.length){target.innerHTML='<div class="empty-state small"><span class="material-symbols-rounded">list_alt</span><p>فهرست سرویس‌ها خالی است</p></div>';return;}
-  target.innerHTML=active.map(s=>'<article class="service-catalog-item"><span class="service-catalog-icon"><span class="material-symbols-rounded">'+esc(s.icon||'build')+'</span></span><span class="service-catalog-name">'+esc(s.name)+'</span><button type="button" class="service-catalog-delete" data-catalog-delete="'+esc(s.id)+'" title="حذف از فهرست" aria-label="حذف '+esc(s.name)+'"><span class="material-symbols-rounded">delete</span></button></article>').join('');
+  const all=SERVICES.concat(state.customServices||[]),hidden=(state.hiddenServices||[]);
+  const active=all.filter(s=>!hidden.includes(s.id)),deleted=all.filter(s=>hidden.includes(s.id));
+  const activeHtml=active.length?active.map(s=>'<article class="service-catalog-item"><span class="service-catalog-icon"><span class="material-symbols-rounded">'+esc(s.icon||'build')+'</span></span><span class="service-catalog-name">'+esc(s.name)+'</span><button type="button" class="service-catalog-details" data-catalog-details="'+esc(s.id)+'"><span class="material-symbols-rounded">info</span> جزئیات</button><button type="button" class="service-catalog-delete" data-catalog-delete="'+esc(s.id)+'" title="حذف از فهرست" aria-label="حذف '+esc(s.name)+'"><span class="material-symbols-rounded">delete</span></button></article>').join(''):'<div class="empty-state small"><span class="material-symbols-rounded">list_alt</span><p>فهرست سرویس‌ها خالی است</p></div>';
+  const deletedHtml=deleted.length?'<div class="service-catalog-deleted"><h3 class="service-catalog-deleted-title"><span class="material-symbols-rounded">delete_outline</span> سرویس‌های حذف‌شده</h3>'+deleted.map(s=>'<article class="service-catalog-item deleted"><span class="service-catalog-icon"><span class="material-symbols-rounded">'+esc(s.icon||'build')+'</span></span><span class="service-catalog-name">'+esc(s.name)+'</span><button type="button" class="service-catalog-restore" data-catalog-restore="'+esc(s.id)+'" title="بازگردانی سرویس" aria-label="بازگردانی '+esc(s.name)+'"><span class="material-symbols-rounded">restore</span></button></article>').join('')+'</div>':'';
+  target.innerHTML=activeHtml+deletedHtml;
 }
 function showServiceCatalog(openAdd=false){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
@@ -2161,12 +2164,14 @@ function showServiceCatalog(openAdd=false){
   $('#catalogAddForm').hidden=!openAdd;renderServiceCatalog();window.scrollTo({top:0,behavior:'smooth'});
 }
 function closeCatalogForm(){const f=$('#catalogAddForm');if(f)f.hidden=true;}
+function normalizeServiceName(value){return String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase('fa-IR');}
+function serviceNameExists(name){const normalized=normalizeServiceName(name);return SERVICES.concat(state.customServices||[]).some(s=>normalizeServiceName(s.name)===normalized);}
 function addCatalogService(name,interval,days,icon){
+  if(serviceNameExists(name))return false;
   const id='custom_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
-  state.customServices=state.customServices||[];state.customServices.push({id,name,icon:icon||'build',interval,intervalDays:days});
-  save();renderAll();toast('سرویس جدید به فهرست اضافه شد');
+  state.customServices=state.customServices||[];state.customServices.push({id,name:name.trim(),icon:icon||'build',interval,intervalDays:days});
+  save();renderAll();toast('سرویس جدید به فهرست اضافه شد');return true;
 }
-
 function renderAll(){
   renderServiceCatalog();
   renderTopbar();
@@ -2555,12 +2560,11 @@ $('#btnServiceSearch').addEventListener('click',openServiceSearch);
   /* --- جستجوی سرویس --- */
   document.addEventListener('click', e => {
     if(e.target.closest('[data-open-service-list]')){showServiceCatalog(false);return;}
-    if(e.target.closest('#btnAddCustomService')){showServiceCatalog(true);return;}
     const catalogDelete=e.target.closest('[data-catalog-delete]');
     if(catalogDelete){const id=catalogDelete.dataset.catalogDelete;if(confirm('این سرویس از فهرست سرویس‌ها حذف شود؟')){state.hiddenServices=state.hiddenServices||[];if(!state.hiddenServices.includes(id))state.hiddenServices.push(id);save();renderAll();renderServiceCatalog();toast('سرویس از فهرست حذف شد');}return;}
     if(e.target.closest('#catalogAddBtn')){$('#catalogAddForm').hidden=false;$('#catalogServiceName').focus();return;}
     if(e.target.closest('#catalogCancelBtn')){closeCatalogForm();return;}
-    if(e.target.closest('#catalogDefaultsBtn')){if(confirm('فهرست سرویس‌ها به حالت اولیه برنامه برگردد؟')){state.hiddenServices=[];state.customServices=[];save();renderAll();renderServiceCatalog();closeCatalogForm();toast('فهرست سرویس‌های پیش‌فرض بازگردانی شد');}return;}
+    if(e.target.closest('#catalogDefaultsBtn'){$('#catalogDefaultsConfirm').classList.add('show');return;} if(e.target.closest('#catalogDefaultsCancel')||e.target.id==='catalogDefaultsConfirm'){$('#catalogDefaultsConfirm').classList.remove('show');return;} if(e.target.closest('#catalogDefaultsConfirmBtn')){$('#catalogDefaultsConfirm').classList.remove('show');state.hiddenServices=[];state.customServices=[];save();renderAll();renderServiceCatalog();closeCatalogForm();toast('فهرست سرویس‌های پیش‌فرض بازگردانی شد');return;}
     if(e.target.closest('#btnServiceSearch')){openServiceSearch();return;}
     const searchAdd=e.target.closest('[data-search-add]');
     if(searchAdd){const id=searchAdd.dataset.searchAdd;$('#serviceSearchModal').classList.remove('show');openModal(id);return;}
@@ -2577,18 +2581,7 @@ $('#btnServiceSearch').addEventListener('click',openServiceSearch);
     if(detail){ openServicePanel(detail.dataset.details, 'details'); const sm=$('#serviceSearchModal');if(sm)sm.classList.remove('show'); return; }
     const serviceHistory=e.target.closest('[data-service-history]');
     if(serviceHistory){ openServicePanel(serviceHistory.dataset.serviceHistory, 'history'); return; }
-    const add=e.target.closest('#btnAddCustomService');
-    if(add){
-      const name=prompt('نام سرویس جدید را وارد کنید:');
-      if(name&&name.trim()){
-        const km=Number(prompt('فاصله به کیلومتر؟','10000'))||10000;
-        const days=Number(prompt('فاصله به روز؟','180'))||180;
-        state.customServices=state.customServices||[];
-        state.customServices.push({id:'custom_'+Date.now(),name:name.trim(),icon:'build',interval:km,intervalDays:days});
-        save();renderHome();toast('سرویس جدید اضافه شد');
-      }
-      return;
-    }
+    
     const regBtn = e.target.closest('[data-register]');
     if (regBtn){
       const sm=$('#serviceSearchModal');if(sm)sm.classList.remove('show');openModal(regBtn.dataset.register);
@@ -2620,7 +2613,7 @@ $('#btnServiceSearch').addEventListener('click',openServiceSearch);
   });
   $('#btnHistoryTrash').addEventListener('click',()=>{historyTrashView=!historyTrashView;selectedHistoryIds.clear();renderHistory();});
 
-  $('#catalogAddForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#catalogServiceName').value.trim(),interval=parseNum($('#catalogServiceKm').value),days=parseNum($('#catalogServiceDays').value),icon=$('#catalogServiceIcon').value.trim()||'build';if(!name||interval<=0||days<=0){toast('نام و بازه‌های سرویس را درست وارد کنید');return;}addCatalogService(name,interval,days,icon);$('#catalogAddForm').reset();$('#catalogServiceKm').value='10000';$('#catalogServiceDays').value='180';$('#catalogServiceIcon').value='build';closeCatalogForm();showServiceCatalog(false);});
+  $('#catalogAddForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#catalogServiceName').value.trim(),interval=parseNum($('#catalogServiceKm').value),days=parseNum($('#catalogServiceDays').value),icon=$('#catalogServiceIcon').value.trim()||'build',error=$('#catalogNameError');if(!name||interval<=0||days<=0){toast('نام و بازه‌های سرویس را درست وارد کنید');return;}if(serviceNameExists(name)){error.textContent='این اسم قبلاً در لیست سرویس‌ها وجود دارد.';error.classList.add('show');$('#catalogServiceName').focus();return;}error.classList.remove('show');if(!addCatalogService(name,interval,days,icon))return;$('#catalogAddForm').reset();$('#catalogServiceKm').value='10000';$('#catalogServiceDays').value='180';$('#catalogServiceIcon').value='build';closeCatalogForm();showServiceCatalog(false);}); $('#catalogServiceName').addEventListener('input',()=>$('#catalogNameError').classList.remove('show'));
   /* --- فیلتر زنده جستجو --- */
   document.addEventListener('input',e=>{if(e.target.id==='serviceSearchInput')renderServiceSearch(e.target.value);if(e.target.matches('#editServiceYears,#editServiceMonths,#editServiceDays')){const duration=normalizeDurationParts(parseNum($('#editServiceYears').value),parseNum($('#editServiceMonths').value),parseNum($('#editServiceDays').value));$('#editServiceDaysPreview').textContent='مجموع: '+formatDurationParts(duration);}});
 
