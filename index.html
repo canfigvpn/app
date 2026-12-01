@@ -1316,6 +1316,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 [data-theme="dark"] #btnResetAll:hover{background:rgba(248,113,113,.16)!important;}
 
 /* فهرست سرویس‌ها */
+.s-actions-inline .s-history-btn{width:auto;min-width:52px;padding:0 10px;font:700 11px Vazirmatn;}
 .service-list-trigger{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0;padding:12px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface);color:var(--text);font:700 12px Vazirmatn;box-shadow:var(--shadow)}
 .service-list-trigger .material-symbols-rounded{font-size:19px;color:var(--primary)}
 .service-list-toolbar{display:flex;gap:9px;margin:0 0 14px}.service-list-toolbar .btn{min-width:0}
@@ -1833,7 +1834,7 @@ function serviceItemHTML(service,st){
  const dayText=none?'':st.daysRemaining===null?'زمان ثبت نشده':st.daysRemaining<0?formatDurationDays(Math.abs(st.daysRemaining))+' از موعد گذشته':formatDurationDays(st.daysRemaining)+' تا موعد';
  const lastText=none?'':'آخرین تعویض و تعمیر: '+fa(st.lastKm)+' کیلومتر · '+esc(st.lastDate||'تاریخ نامشخص');
  const progress=none?'':'<div class="s-progress" role="progressbar" aria-label="میزان مصرف بازه سرویس" aria-valuenow="'+st.progressPct.toFixed(0)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+st.progressPct.toFixed(1)+'%"></i></div>';
- const actions="<button class='s-btn' data-service-history='"+esc(service.id)+"' title='سوابق سرویس' aria-label='سوابق سرویس'><span class='material-symbols-rounded'>history</span></button><button class='s-btn' data-register='"+esc(service.id)+"' title='ثبت تعویض یا تعمیر' aria-label='ثبت تعویض یا تعمیر'><span class='material-symbols-rounded'>add</span></button>";
+ const actions="<button class='s-btn s-history-btn' data-service-history='"+esc(service.id)+"' title='سوابق سرویس' aria-label='سوابق سرویس'>سوابق</button><button class='s-btn' data-register='"+esc(service.id)+"' title='ثبت تعویض یا تعمیر' aria-label='ثبت تعویض یا تعمیر'><span class='material-symbols-rounded'>add</span></button>";
  return '<article class="s-item"><div class="s-item-main"><div class="s-item-heading"><div class="s-icon"><span class="material-symbols-rounded">'+esc(service.icon||'build')+'</span></div><div class="s-name-fit"><div class="s-name">'+esc(service.name)+'</div></div><div class="s-actions-inline">'+actions+'</div></div><div class="s-info">'+(none?'<div class="s-due"><span>'+kmText+'</span></div>':'<div class="s-last">'+lastText+'</div><div class="s-due"><span>'+kmText+'</span>'+(dayText?'<span class="due-sep">/</span><span>'+dayText+'</span>':'')+'</div>')+progress+'</div></div></article>';
 }
 function historyTimestamp(record){
