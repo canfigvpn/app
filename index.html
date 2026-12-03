@@ -482,8 +482,10 @@ input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0
 .h-name{ font-size:13.5px; font-weight:700; }
 .h-meta{
   display:flex;
-  flex-wrap:wrap;
-  gap:4px 12px;
+  flex-wrap:nowrap;
+  gap:4px 8px;
+  overflow-x:auto;
+  white-space:nowrap;
   margin-top:5px;
   font-size:11px;
   color:var(--text-2);
@@ -2147,7 +2149,7 @@ function renderReport(){
   const monthList=$('#reportMonthList'),monthKeys=[...grouped.keys()].sort((a,b)=>b-a);
   monthList.innerHTML=monthKeys.length?monthKeys.map(key=>{
     const p=reportMonthParts(key),rows=grouped.get(key).slice().sort((a,b)=>historyTimestamp(b)-historyTimestamp(a)),monthTotal=rows.reduce((sum,r)=>sum+Number(r.cost||0),0);
-    return '<section class="expense-month"><header><div><strong>'+reportMonthTitle(p.year,p.month)+'</strong><small>'+fa(rows.length)+' مورد دارای هزینه</small></div><b>'+fa(monthTotal)+' <small>تومان</small></b></header><div class="expense-month-list">'+rows.map(r=>'<article class="expense-record"><span class="expense-record-icon"><span class="material-symbols-rounded">'+esc(r.icon||'build')+'</span></span><div class="expense-record-info"><strong>'+esc(r.name)+'</strong><small>'+esc(displayJalaliDate(r.date))+' · '+fa(r.km)+' کیلومتر</small>'+(r.parentRecordId?'<span class="expense-parent-label">زیرمجموعه سرویس انتخابی: '+esc((state.history.find(p=>p.id===r.parentRecordId)||{}).name||'')+'</span>':'')+'</div><b>'+fa(r.cost)+' <small>تومان</small></b>'+(r.note?'<span class="expense-note">'+esc(r.note)+'</span>':'')+'</article>').join('')+'</div></section>';
+    return '<section class="expense-month"><header><div><strong>'+reportMonthTitle(p.year,p.month)+'</strong><small>'+fa(rows.length)+' مورد دارای هزینه</small></div><b>'+fa(monthTotal)+' <small>تومان</small></b></header><div class="expense-month-list">'+rows.map(r=>'<article class="expense-record"><span class="expense-record-icon"><span class="material-symbols-rounded">'+esc(r.icon||'build')+'</span></span><div class="expense-record-info"><strong>'+esc(r.name)+'</strong><small>'+esc(displayJalaliDate(r.date))+'</small><small><span class="material-symbols-rounded">speed</span>'+fa(r.km)+' کیلومتر</small>'+(r.parentRecordId?'<span class="expense-parent-label">زیرمجموعه سرویس انتخابی: '+esc((state.history.find(p=>p.id===r.parentRecordId)||{}).name||'')+'</span>':'')+'</div><b>'+fa(r.cost)+' <small>تومان</small></b>'+(r.note?'<span class="expense-note">'+esc(r.note)+'</span>':'')+'</article>').join('')+'</div></section>';
   }).join(''):'<div class="empty-state small"><span class="material-symbols-rounded">receipt_long</span><p>هنوز هزینه‌ای ثبت نشده است</p><span>سوابق هزینه‌ها پس از ثبت در این بخش نمایش داده می‌شوند</span></div>';
 }
 function openReportHistory(){
